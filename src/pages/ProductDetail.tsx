@@ -6,8 +6,15 @@ import { useWishlistStore } from '../store/useWishlistStore';
 import { trackViewItem, trackAddToCart } from '../services/analytics';
 import { ShieldCheck, Truck, RotateCcw, Heart, ShoppingBag, Check, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { isPremium } from '../ab/variant';
+import { PremiumProduct } from '../ab/PremiumShop';
 
 export const ProductDetail: React.FC = () => {
+  if (isPremium) return <PremiumProduct />;
+  return <ProductDetailControl />;
+};
+
+const ProductDetailControl: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { products } = useProductStore();
   const { addToCart } = useCartStore();

@@ -1,4 +1,5 @@
 import type { Product, CartItem, Order } from '../types';
+import { AB_EXPERIMENT, isPremium } from '../ab/variant';
 
 declare global {
   interface Window {
@@ -21,7 +22,13 @@ export const gtag = (...args: any[]) => {
 
 // Dispatch event with debug_mode for instant Realtime/DebugView visibility
 export const sendEvent = (eventName: string, params: Record<string, any> = {}) => {
-  const payload = { ...params, debug_mode: true };
+  const payload = {
+    ...params,
+    debug_mode: true,
+    ...(isPremium
+      ? { ab_experiment: AB_EXPERIMENT, ab_variant: 'premium' }
+      : {}),
+  };
   gtag('event', eventName, payload);
   if (typeof window !== 'undefined') {
     console.log(

@@ -6,8 +6,15 @@ import { Search, Heart, ShoppingBag, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { trackAddToCart } from '../services/analytics';
 import toast from 'react-hot-toast';
+import { isPremium } from '../ab/variant';
+import { PremiumProducts } from '../ab/PremiumShop';
 
 export const ProductsPage: React.FC = () => {
+  if (isPremium) return <PremiumProducts />;
+  return <ProductsPageControl />;
+};
+
+const ProductsPageControl: React.FC = () => {
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
   const { toggleWishlist, isInWishlist } = useWishlistStore();

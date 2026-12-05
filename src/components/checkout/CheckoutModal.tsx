@@ -8,6 +8,7 @@ import { trackBeginCheckout, trackPurchase } from '../../services/analytics';
 import { X, ShieldCheck, CreditCard, CheckCircle2, ArrowRight, QrCode, Mail, Key, Copy, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { isPremium } from '../../ab/variant';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -187,7 +188,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-4 font-inter">
-      <div className="bg-[#111111] border border-[#27272A] max-w-2xl w-full rounded-3xl p-6 sm:p-8 relative shadow-2xl text-white max-h-[90vh] overflow-y-auto">
+      <div className={isPremium ? 'bg-white border border-[#d2d2d7] max-w-2xl w-full rounded-2xl p-6 sm:p-8 relative text-[#1d1d1f] max-h-[90vh] overflow-y-auto' : 'bg-[#111111] border border-[#27272A] max-w-2xl w-full rounded-3xl p-6 sm:p-8 relative shadow-2xl text-white max-h-[90vh] overflow-y-auto'}>
         
         <button 
           onClick={onClose}
@@ -198,7 +199,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
 
         <div className="flex items-center gap-2 mb-6 border-b border-[#27272A] pb-4">
           <ShieldCheck className="w-6 h-6 text-[#D7FF2F]" />
-          <h3 className="font-syne font-black text-xl text-white uppercase">SECURE CHECKOUT & PAYMENT</h3>
+          <h3 className={isPremium ? 'text-2xl font-semibold text-[#1d1d1f]' : 'font-syne font-black text-xl text-white uppercase'}>{isPremium ? 'Checkout' : 'SECURE CHECKOUT & PAYMENT'}</h3>
         </div>
 
         <form onSubmit={handleCompletePayment} className="space-y-6">
@@ -428,7 +429,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
             <button
               type="submit"
               disabled={isSubmitting || !isEmailVerified}
-              className="w-full bg-[#D7FF2F] text-[#09090B] hover:bg-[#C2EB1B] disabled:opacity-50 disabled:cursor-not-allowed font-black text-xs py-4 rounded-xl uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all"
+              className={isPremium ? 'ab-buy w-full disabled:opacity-50 disabled:cursor-not-allowed' : 'w-full bg-[#D7FF2F] text-[#09090B] hover:bg-[#C2EB1B] disabled:opacity-50 disabled:cursor-not-allowed font-black text-xs py-4 rounded-xl uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all'}
             >
               {isSubmitting ? (
                 <span>VERIFYING & PROCESSING PAYMENT...</span>

@@ -3,12 +3,17 @@ import { useCartStore } from '../../store/useCartStore';
 import { X, Trash2, Plus, Minus, Tag, ArrowRight, ShoppingBag } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { isPremium } from '../../ab/variant';
+import { PremiumCart } from '../../ab/PremiumCart';
 
 interface CartDrawerProps {
   onProceedCheckout: () => void;
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedCheckout }) => {
+export const CartDrawer: React.FC<CartDrawerProps> = (props) =>
+  isPremium ? <PremiumCart {...props} /> : <CartDrawerControl {...props} />;
+
+const CartDrawerControl: React.FC<CartDrawerProps> = ({ onProceedCheckout }) => {
   const { 
     cart, 
     isCartOpen, 

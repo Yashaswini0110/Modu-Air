@@ -27,6 +27,8 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 import { Toaster } from 'react-hot-toast';
+import { isPremium } from './ab/variant';
+import { PremiumAnnouncement, PremiumFooter, PremiumNavbar } from './ab/PremiumChrome';
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
@@ -40,31 +42,40 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }, [location.pathname, location.search]);
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-white flex flex-col font-inter">
+    <div className={isPremium ? 'min-h-screen bg-white text-[#1d1d1f] flex flex-col' : 'min-h-screen bg-[#09090B] text-white flex flex-col font-inter'}>
       <ScrollToTop />
-      <CustomCursor />
-      <ScrollProgress />
+      {!isPremium && <CustomCursor />}
+      {!isPremium && <ScrollProgress />}
       
       <Toaster 
         position="bottom-right"
         toastOptions={{
-          style: {
-            background: '#121215',
-            color: '#FFFFFF',
-            border: '1px solid #27272A',
-            borderRadius: '12px',
-            fontSize: '12px',
-            fontWeight: '600',
-          },
+          style: isPremium
+            ? {
+                background: '#ffffff',
+                color: '#1d1d1f',
+                border: '1px solid #d2d2d7',
+                borderRadius: '12px',
+                fontSize: '12px',
+                fontWeight: '500',
+              }
+            : {
+                background: '#121215',
+                color: '#FFFFFF',
+                border: '1px solid #27272A',
+                borderRadius: '12px',
+                fontSize: '12px',
+                fontWeight: '600',
+              },
         }}
       />
 
-      {!isAdminPath && <AnnouncementBar />}
-      {!isAdminPath && <Navbar onOpenAuthModal={() => setIsAuthOpen(true)} />}
+      {!isAdminPath && (isPremium ? <PremiumAnnouncement /> : <AnnouncementBar />)}
+      {!isAdminPath && (isPremium ? <PremiumNavbar onOpenAuthModal={() => setIsAuthOpen(true)} /> : <Navbar onOpenAuthModal={() => setIsAuthOpen(true)} />)}
 
       <div className="flex-1">{children}</div>
 
-      {!isAdminPath && <Footer />}
+      {!isAdminPath && (isPremium ? <PremiumFooter /> : <Footer />)}
 
       {/* Global Drawers & Modals */}
       <CartDrawer onProceedCheckout={() => setIsCheckoutOpen(true)} />

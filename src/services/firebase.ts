@@ -1,7 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
+import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
+import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -23,18 +23,31 @@ export const getMissingFirebaseKeys = (): string[] => {
   return missing;
 };
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey && 
-  firebaseConfig.authDomain && 
+const hasFirebaseKeys = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
   firebaseConfig.projectId
 );
 
-// Singleton Firebase App Initialization
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+function startFirebase() {
+  if (!hasFirebaseKeys) return null;
+  try {
+    const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+    return {
+      auth: getAuth(app),
+      db: getFirestore(app),
+      storage: getStorage(app),
+    };
+  } catch (error) {
+    console.warn('[Startup] Firebase unavailable. Catalog still runs from local data.', error);
+    return null;
+  }
+}
 
-console.log('[Startup] Firebase initialized:', app.name);
+const firebase = startFirebase();
 
-export const auth = getAuth(app);
+export const isFirebaseConfigured = firebase !== null;
+export const auth = firebase?.auth as Auth;
 export const googleProvider = new GoogleAuthProvider();
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+export const db = firebase?.db as Firestore;
+export const storage = firebase?.storage as FirebaseStorage;
