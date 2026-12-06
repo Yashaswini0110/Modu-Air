@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useProductStore } from '../store/useProductStore';
 import { useCartStore } from '../store/useCartStore';
-import { useWishlistStore } from '../store/useWishlistStore';
+import { toggleWishlistWithAuth, useWishlistStore } from '../store/useWishlistStore';
 import { trackAddToCart, trackViewItem } from '../services/analytics';
 import toast from 'react-hot-toast';
 
@@ -18,7 +18,7 @@ const categories = [
 export const PremiumProducts: React.FC = () => {
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
-  const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const { isInWishlist } = useWishlistStore();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [search, setSearch] = useState('');
   const [maxPrice, setMaxPrice] = useState(7000);
@@ -88,10 +88,7 @@ export const PremiumProducts: React.FC = () => {
                 </button>
               </div>
               <button
-                onClick={() => {
-                  toggleWishlist(product.id);
-                  toast.success(isInWishlist(product.id) ? 'Removed from wishlist' : 'Saved');
-                }}
+                onClick={() => toggleWishlistWithAuth(product.id)}
                 className="text-xs text-[#86868b] mt-1"
               >
                 {isInWishlist(product.id) ? 'Saved' : 'Save'}
@@ -108,7 +105,7 @@ export const PremiumProduct: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
-  const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const { isInWishlist } = useWishlistStore();
   const product = products.find((p) => p.id === id) || products[0];
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(product.coverImage || '/pavitra_purifier.png');
@@ -168,10 +165,7 @@ export const PremiumProduct: React.FC = () => {
             </div>
             <button onClick={handleAdd} className="ab-buy">Add to Bag</button>
             <button
-              onClick={() => {
-                toggleWishlist(product.id);
-                toast.success(saved ? 'Removed from wishlist' : 'Saved');
-              }}
+              onClick={() => toggleWishlistWithAuth(product.id)}
               className="text-sm text-[#0071e3]"
             >
               {saved ? 'Saved' : 'Save'}

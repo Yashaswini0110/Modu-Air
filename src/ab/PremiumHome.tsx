@@ -53,11 +53,13 @@ export const PremiumHome: React.FC = () => {
           <Link to="/products" className="ab-buy">Buy</Link>
           <button onClick={() => setVideoOpen(true)} className="ab-link">Watch the film</button>
         </div>
-        <img
-          src={purifierImg}
-          alt="Pavitra Air Module One"
-          className="mx-auto mt-10 w-full max-w-md object-contain"
-        />
+        <Link to={`/product/${main.id}`} aria-label={`View ${main.name}`}>
+          <img
+            src={purifierImg}
+            alt={main.name}
+            className="mx-auto mt-10 w-full max-w-md object-contain"
+          />
+        </Link>
       </section>
 
       <section className="bg-[#f5f5f7] px-6 py-24">
@@ -98,9 +100,13 @@ export const PremiumHome: React.FC = () => {
 
       <section className="px-6 py-24">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <img src={purifierImg} alt={main.name} className="w-full max-w-sm mx-auto object-contain" />
+          <Link to={`/product/${main.id}`} aria-label={`View ${main.name}`}>
+            <img src={purifierImg} alt={main.name} className="w-full max-w-sm mx-auto object-contain" />
+          </Link>
           <div>
-            <h2 className="text-4xl font-semibold tracking-tight">{main.name}</h2>
+            <Link to={`/product/${main.id}`}>
+              <h2 className="text-4xl font-semibold tracking-tight">{main.name}</h2>
+            </Link>
             <p className="mt-3 text-[#86868b]">{main.tagline}</p>
             <p className="mt-6 text-2xl">₹{main.price.toLocaleString('en-IN')}</p>
             <div className="mt-6 flex gap-4">
@@ -118,9 +124,11 @@ export const PremiumHome: React.FC = () => {
             <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {modules.map((product) => (
                 <div key={product.id} className="text-center">
-                  <img src={product.coverImage || '/pavitra_purifier.png'} alt="" className="h-36 mx-auto object-contain" />
-                  <h3 className="mt-4 text-base font-semibold">{product.name}</h3>
-                  <p className="text-sm text-[#86868b]">₹{product.price.toLocaleString('en-IN')}</p>
+                  <Link to={`/product/${product.id}`} className="block">
+                    <img src={product.coverImage || '/pavitra_purifier.png'} alt={product.name} className="h-36 mx-auto object-contain" />
+                    <h3 className="mt-4 text-base font-semibold">{product.name}</h3>
+                    <p className="text-sm text-[#86868b]">₹{product.price.toLocaleString('en-IN')}</p>
+                  </Link>
                   <button onClick={() => add(product)} className="ab-link mt-2">Add to Bag</button>
                 </div>
               ))}

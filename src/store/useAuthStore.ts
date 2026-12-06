@@ -17,6 +17,8 @@ interface AuthState {
   addAddress: (address: Omit<Address, 'id'>) => void;
   deleteAddress: (id: string) => void;
   toggleWishlist: (productId: string) => void;
+  registeredEmails: string[];
+  markRegistered: (email: string) => void;
   
   // Admin User Management
   toggleBlockUser: (uid: string) => void;
@@ -31,6 +33,7 @@ export const useAuthStore = create<AuthState>()(
       allUsers: [],
       isAuthenticated: false,
       isAdmin: false,
+      registeredEmails: [],
 
       login: (email, role = 'customer', name) => {
         const isAdminRole = role === 'admin' || role === 'super_admin' || email.includes('admin');
@@ -48,18 +51,7 @@ export const useAuthStore = create<AuthState>()(
             email: email,
             role: userRole,
             photoURL: '',
-            addresses: [
-              {
-                id: 'addr-default',
-                name: name || 'Customer',
-                phone: '+91 9036767664',
-                street: 'Cubbonpet',
-                city: 'Bengaluru Rural',
-                state: 'Karnataka',
-                pincode: '560002',
-                isDefault: true
-              }
-            ],
+            addresses: [],
             wishlist: [],
             totalSpent: 0,
             ordersCount: 0,
@@ -126,6 +118,16 @@ export const useAuthStore = create<AuthState>()(
         });
       },
 
+      markRegistered: (email) => {
+        const clean = (email || '').trim().toLowerCase();
+        if (!clean) return;
+        set((state) => ({
+          registeredEmails: state.registeredEmails.includes(clean)
+            ? state.registeredEmails
+            : [...state.registeredEmails, clean],
+        }));
+      },
+
       toggleWishlist: (productId) => {
         set((state) => {
           if (!state.user) return state;
@@ -168,6 +170,7 @@ export const useAuthStore = create<AuthState>()(
           user: persistedState?.user || null,
           isAuthenticated: Boolean(persistedState?.user),
           isAdmin: Boolean(persistedState?.user?.role === 'admin' || persistedState?.user?.role === 'super_admin'),
+          registeredEmails: Array.isArray(persistedState?.registeredEmails) ? persistedState.registeredEmails : [],
         };
       },
     }

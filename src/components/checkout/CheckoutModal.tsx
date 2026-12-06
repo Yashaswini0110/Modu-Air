@@ -9,6 +9,7 @@ import { X, ShieldCheck, CreditCard, CheckCircle2, ArrowRight, QrCode, Mail, Key
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { isPremium } from '../../ab/variant';
+import { useUiStore } from '../../store/useUiStore';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -21,25 +22,44 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
   const { createOrder } = useOrderStore();
   const navigate = useNavigate();
 
-  const [name, setName] = useState(user?.name || (isPremium ? '' : 'Sneha K.'));
-  const [email, setEmail] = useState(user?.email || (isPremium ? '' : 'snehakrishnamurthy25@gmail.com'));
-  const [phone, setPhone] = useState(user?.phone || (isPremium ? '' : '9036767664'));
-  const [street, setStreet] = useState(user?.addresses[0]?.street || (isPremium ? '' : 'Cubbonpet, Main Road'));
-  const [city, setCity] = useState(user?.addresses[0]?.city || (isPremium ? '' : 'Bengaluru Rural'));
-  const [state] = useState(user?.addresses[0]?.state || (isPremium ? '' : 'Karnataka'));
-  const [pincode, setPincode] = useState(user?.addresses[0]?.pincode || (isPremium ? '' : '560002'));
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [street, setStreet] = useState('');
+  const [city, setCity] = useState('');
+  const [addressState, setAddressState] = useState('');
+  const [pincode, setPincode] = useState('');
 
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
-  const [isEmailVerified, setIsEmailVerified] = useState(isPremium ? false : true);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
 
   const [paymentMethod, setPaymentMethod] = useState<'Razorpay' | 'UPI' | 'Card'>('Razorpay');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
 
   useEffect(() => {
-    if (isOpen && cart.length > 0) {
+    if (!isOpen) return;
+    if (!user) {
+      onClose();
+      toast.error('Sign in first. Your name, phone, and address are required before payment.');
+      useUiStore.getState().openAuth();
+      return;
+    }
+    setName(user.name || '');
+    setEmail(user.email || '');
+    setPhone('');
+    setStreet('');
+    setCity('');
+    setAddressState('');
+    setPincode('');
+    setIsEmailVerified(false);
+    setIsOtpSent(false);
+    setOtpCode('');
+    setGeneratedOtp('');
+    setPaymentMethod('Razorpay');
+    if (cart.length > 0) {
       trackBeginCheckout(cart, getTotal());
     }
   }, [isOpen]);
@@ -47,6 +67,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
   if (!isOpen) return null;
 
   const total = getTotal();
+  const detailsReady = Boolean(
+    name.trim() &&
+    email.includes('@') &&
+    phone.replace(/\D/g, '').length >= 10 &&
+    street.trim() &&
+    city.trim() &&
+    addressState.trim() &&
+    pincode.trim().length >= 6 &&
+    isEmailVerified
+  );
 
   const handleSendOtp = () => {
     if (!email || !email.includes('@')) {
@@ -80,7 +110,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
   const handleCompletePayment = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name || !email || !phone || !street || !city || !pincode) {
+    if (!user) {
+      toast.error('Sign in before payment.');
+      return;
+    }
+
+    if (!name || !email || !phone || !street || !city || !addressState || !pincode) {
       toast.error('Please complete all shipping address fields');
       return;
     }
@@ -98,7 +133,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
       phone,
       street,
       city,
-      state,
+      state: addressState,
       pincode,
     };
 
@@ -135,7 +170,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
       phone,
       street,
       city,
-      state,
+      state: addressState,
       pincode,
     };
 
@@ -172,7 +207,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
       customerName: name,
       customerPhone: phone,
       customerEmail: email,
-      address: `${street}, ${city}, ${state} - ${pincode}`,
+      address: `${street}, ${city}, ${addressState} - ${pincode}`,
       productsSummary,
       totalAmount: total,
     });
@@ -250,9 +285,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
-                        if (e.target.value !== 'snehakrishnamurthy25@gmail.com') {
-                          setIsEmailVerified(false);
-                        }
+                        setIsEmailVerified(false);
                       }}
                       className="w-full bg-[#111111] border border-[#27272A] rounded-xl py-3 pl-10 pr-4 text-white focus:border-[#D7FF2F]"
                       required
@@ -325,6 +358,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
               </div>
 
               <div>
+                <label className="block text-gray-400 mb-1">STATE *</label>
+                <input
+                  type="text"
+                  value={addressState}
+                  onChange={(e) => setAddressState(e.target.value)}
+                  className="w-full bg-[#09090B] border border-[#27272A] rounded-xl p-3 text-white focus:border-[#D7FF2F]"
+                  required
+                />
+              </div>
+
+              <div>
                 <label className="block text-gray-400 mb-1">PINCODE *</label>
                 <input
                   type="text"
@@ -342,6 +386,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
               2. SELECT PAYMENT GATEWAY
             </h4>
 
+            {!detailsReady ? (
+              <p className="text-xs text-gray-300 leading-relaxed bg-[#09090B] border border-[#27272A] rounded-2xl p-4">
+                Enter your name, phone, and full address, then verify your email. The UPI QR code appears only after those details are complete.
+              </p>
+            ) : (
+            <>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div
                 onClick={() => setPaymentMethod('Razorpay')}
@@ -416,6 +466,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
                 </div>
               </div>
             )}
+            </>
+            )}
           </div>
 
           <div className="pt-4 border-t border-[#27272A] space-y-3">
@@ -428,13 +480,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
 
             <button
               type="submit"
-              disabled={isSubmitting || !isEmailVerified}
+              disabled={isSubmitting || !detailsReady}
               className={isPremium ? 'ab-buy w-full disabled:opacity-50 disabled:cursor-not-allowed' : 'w-full bg-[#D7FF2F] text-[#09090B] hover:bg-[#C2EB1B] disabled:opacity-50 disabled:cursor-not-allowed font-black text-xs py-4 rounded-xl uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all'}
             >
               {isSubmitting ? (
                 <span>VERIFYING & PROCESSING PAYMENT...</span>
-              ) : !isEmailVerified ? (
-                <span>VERIFY EMAIL OTP TO UNLOCK PAYMENT</span>
+              ) : !detailsReady ? (
+                <span>ENTER AND VERIFY YOUR DETAILS FIRST</span>
               ) : (
                 <>
                   <span>CONFIRM PAYMENT OF ₹{total.toLocaleString('en-IN')}</span>

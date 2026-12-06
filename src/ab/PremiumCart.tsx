@@ -2,12 +2,9 @@ import React, { useState } from 'react';
 import { useCartStore } from '../store/useCartStore';
 import { Minus, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { proceedToCheckout } from '../store/useUiStore';
 
-interface PremiumCartProps {
-  onProceedCheckout: () => void;
-}
-
-export const PremiumCart: React.FC<PremiumCartProps> = ({ onProceedCheckout }) => {
+export const PremiumCart: React.FC = () => {
   const {
     cart,
     isCartOpen,
@@ -102,10 +99,7 @@ export const PremiumCart: React.FC<PremiumCartProps> = ({ onProceedCheckout }) =
             <div className="flex justify-between text-[#86868b]"><span>GST 18%</span><span>₹{tax.toLocaleString('en-IN')}</span></div>
             <div className="flex justify-between text-base font-semibold"><span>Total</span><span>₹{total.toLocaleString('en-IN')}</span></div>
             <button
-              onClick={() => {
-                setCartOpen(false);
-                onProceedCheckout();
-              }}
+              onClick={() => proceedToCheckout(() => setCartOpen(false))}
               className="ab-buy w-full"
             >
               Check out

@@ -66,9 +66,19 @@ export const PremiumNavbar: React.FC<{ onOpenAuthModal?: () => void }> = ({ onOp
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link to="/wishlist" className="relative p-2 text-[#1d1d1f] hidden sm:block" title="Wishlist">
+          <Link
+            to="/wishlist"
+            className="relative p-2 text-[#1d1d1f] hidden sm:block"
+            title="Wishlist"
+            onClick={(event) => {
+              if (isAuthenticated) return;
+              event.preventDefault();
+              toast.error('Sign in to use your wishlist.');
+              onOpenAuthModal?.();
+            }}
+          >
             <Heart className="w-4 h-4" />
-            {wishlistIds.length > 0 && (
+            {isAuthenticated && wishlistIds.length > 0 && (
               <span className="absolute top-0 right-0 text-[10px] text-[#0071e3]">{wishlistIds.length}</span>
             )}
           </Link>

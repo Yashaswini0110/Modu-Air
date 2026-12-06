@@ -4,12 +4,14 @@ import { useCartStore } from '../../store/useCartStore';
 import { useProductStore } from '../../store/useProductStore';
 import { Sliders, ChevronRight, ShoppingBag, Play } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 
 export const ExplodedViewSection: React.FC = () => {
   const [explodedOffset, setExplodedOffset] = useState<number>(65);
   const [selectedModuleId, setSelectedModuleId] = useState<string>('hepa_filter');
   const { addToCart } = useCartStore();
   const { products } = useProductStore();
+  const navigate = useNavigate();
 
   const moduleDataMap: Record<string, { title: string; desc: string; prodId: string; price: number; icon: string }> = {
     top_cover: {
@@ -88,7 +90,7 @@ export const ExplodedViewSection: React.FC = () => {
             
             {/* HEPA FILTER CARD */}
             <div 
-              onClick={() => setSelectedModuleId('hepa_filter')}
+              onClick={() => navigate('/product/prod-002')}
               className={`p-5 border transition-all cursor-pointer flex items-center justify-between ${
                 selectedModuleId === 'hepa_filter' 
                   ? 'bg-[#6C3EF4] text-white border-transparent shadow-xl' 
@@ -109,7 +111,7 @@ export const ExplodedViewSection: React.FC = () => {
 
             {/* POWER MODULE CARD */}
             <div 
-              onClick={() => setSelectedModuleId('power_module')}
+              onClick={() => navigate('/product/prod-003')}
               className={`p-5 border transition-all cursor-pointer flex items-center justify-between ${
                 selectedModuleId === 'power_module' 
                   ? 'bg-[#6C3EF4] text-white border-transparent shadow-xl' 
@@ -130,7 +132,7 @@ export const ExplodedViewSection: React.FC = () => {
 
             {/* AQI METER CARD */}
             <div 
-              onClick={() => setSelectedModuleId('aqi_meter')}
+              onClick={() => navigate('/product/prod-004')}
               className={`p-5 border transition-all cursor-pointer flex items-center justify-between ${
                 selectedModuleId === 'aqi_meter' 
                   ? 'bg-[#6C3EF4] text-white border-transparent shadow-xl' 
@@ -168,6 +170,12 @@ export const ExplodedViewSection: React.FC = () => {
                 <span className="text-gray-300">COMPONENT: {selectedModule.title}</span>
                 <span className="text-[#D7FF2F] font-mono">₹{selectedModule.price}</span>
               </div>
+              <button
+                onClick={() => navigate(`/product/${selectedModule.prodId}`)}
+                className="w-full bg-white text-[#09090B] border border-[#27272A] font-black text-xs py-2.5 px-4 uppercase tracking-wider"
+              >
+                VIEW PRODUCT DETAILS
+              </button>
               <button
                 onClick={handleAddSelectedModuleToCart}
                 className="w-full bg-[#D7FF2F] text-[#09090B] hover:bg-[#C2EB1B] font-black text-xs py-2.5 px-4 uppercase tracking-wider flex items-center justify-center gap-2 transition-all"

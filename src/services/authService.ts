@@ -13,8 +13,9 @@ import {
   browserLocalPersistence,
   browserSessionPersistence
 } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { auth, db, isFirebaseConfigured } from './firebase';
+import { useAuthStore } from '../store/useAuthStore';
 
 export interface AuthResponse {
   success: boolean;
@@ -139,6 +140,8 @@ export const registerUser = async (email: string, password: string, name: string
           email: user.email,
           role: 'customer',
           emailVerified: false,
+          registered: true,
+          provider: 'email',
           createdAt: serverTimestamp(),
         }),
         5000
@@ -159,6 +162,7 @@ export const registerUser = async (email: string, password: string, name: string
     // 5. User remains signed in on Firebase client (unverified state) to support verification resends
     console.log('[Signup] Session kept active for verification check');
 
+    useAuthStore.getState().markRegistered(cleanEmail);
     console.log('[Signup] Signup complete');
 
     return {
@@ -224,6 +228,7 @@ export const loginUser = async (email: string, password: string, rememberMe: boo
       console.warn('[Login Firestore Sync Notice]:', e);
     }
 
+    useAuthStore.getState().markRegistered(cleanEmail);
     console.log('[Login] Login complete');
 
     return {
@@ -242,8 +247,42 @@ export const loginUser = async (email: string, password: string, rememberMe: boo
   }
 };
 
+function profileIsRegistered(data: Record<string, unknown> | undefined): boolean {
+  if (!data) return false;
+  if (data.registered === true) return true;
+  // Email signup wrote createdAt. Older Google sign-ins did not, so they are not accounts.
+  return Boolean(data.createdAt) && data.provider !== 'google';
+}
+
+async function accountIsRegistered(uid: string, email: string | null): Promise<boolean> {
+  const clean = (email || '').trim().toLowerCase();
+  if (clean && useAuthStore.getState().registeredEmails.includes(clean)) return true;
+
+  try {
+    const own = await getDoc(doc(db, 'users', uid));
+    if (own.exists() && profileIsRegistered(own.data())) return true;
+  } catch (e) {
+    console.warn('[Google] Could not read this user profile:', e);
+  }
+
+  if (!clean) return false;
+
+  try {
+    const snap = await getDocs(query(collection(db, 'users'), where('email', '==', clean)));
+    return snap.docs.some((entry) => profileIsRegistered(entry.data()));
+  } catch (e) {
+    console.warn('[Google] Could not look up an account by email:', e);
+    return false;
+  }
+}
+
 // 3. REBUILT GOOGLE SIGN-IN
-export const signInWithGoogle = async (rememberMe: boolean = true): Promise<AuthResponse> => {
+// intent "login" only succeeds when this person already created an account.
+// intent "register" is the account-creation step.
+export const signInWithGoogle = async (
+  rememberMe: boolean = true,
+  intent: 'login' | 'register' = 'login'
+): Promise<AuthResponse> => {
   if (!isFirebaseConfigured) {
     const err = 'Firebase credentials missing in .env.';
     console.error('[Google FAILED]:', err);
@@ -259,7 +298,22 @@ export const signInWithGoogle = async (rememberMe: boolean = true): Promise<Auth
 
     const result = await withTimeout(signInWithPopup(auth, provider));
     const user = result.user;
+    const email = (user.email || '').trim().toLowerCase();
     console.log('[Google] Google authenticated:', user.uid);
+
+    const registered = await accountIsRegistered(user.uid, email);
+    if (intent === 'login' && !registered) {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.warn('[Google] Sign-out after missing account:', e);
+      }
+      return {
+        success: false,
+        isConfigured: true,
+        error: 'No account found for this Google email. Create an account first, then sign in.',
+      };
+    }
 
     try {
       await withTimeout(
@@ -271,7 +325,10 @@ export const signInWithGoogle = async (rememberMe: boolean = true): Promise<Auth
             email: user.email,
             role: 'customer',
             emailVerified: user.emailVerified,
+            registered: true,
+            provider: 'google',
             lastLogin: serverTimestamp(),
+            ...(intent === 'register' ? { createdAt: serverTimestamp() } : {}),
           },
           { merge: true }
         ),
@@ -282,6 +339,7 @@ export const signInWithGoogle = async (rememberMe: boolean = true): Promise<Auth
       console.warn('[Google Firestore Sync Notice]:', e);
     }
 
+    if (email) useAuthStore.getState().markRegistered(email);
     console.log('[Google] Login complete');
 
     return {
@@ -289,7 +347,9 @@ export const signInWithGoogle = async (rememberMe: boolean = true): Promise<Auth
       isConfigured: true,
       emailVerified: user.emailVerified,
       user,
-      message: `Welcome, ${user.displayName || 'Customer'}! Logged in with Google.`,
+      message: intent === 'register'
+        ? `Account created. Welcome, ${user.displayName || 'Customer'}!`
+        : `Welcome, ${user.displayName || 'Customer'}! Logged in with Google.`,
     };
   } catch (error: any) {
     console.error('[Google FAILED]:', error);

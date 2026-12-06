@@ -1,25 +1,22 @@
 import React, { useState } from 'react';
 import { useProductStore } from '../../store/useProductStore';
 import { useCartStore } from '../../store/useCartStore';
-import { initiateRazorpayPayment } from '../../services/razorpay';
-import { useOrderStore } from '../../store/useOrderStore';
 import { useAuthStore } from '../../store/useAuthStore';
-import { sendOrderConfirmationEmail, sendAdminOrderNotification } from '../../services/email';
-import { trackAddToCart, trackPurchase } from '../../services/analytics';
+import { trackAddToCart } from '../../services/analytics';
 import { purifierImg } from '../../assets/productAssets';
 import { Check, ShieldCheck, Truck, RotateCcw, Minus, Plus, ShoppingBag, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useUiStore } from '../../store/useUiStore';
 
 export const ProductShowcase: React.FC = () => {
   const { products } = useProductStore();
-  const { addToCart } = useCartStore();
-  const { createOrder } = useOrderStore();
-  const { user } = useAuthStore();
-  const navigate = useNavigate();
+  const { addToCart, setCartOpen } = useCartStore();
+  const { isAuthenticated } = useAuthStore();
+  const openAuth = useUiStore((s) => s.openAuth);
+  const openCheckout = useUiStore((s) => s.openCheckout);
 
   const [quantity, setQuantity] = useState<number>(1);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const mainProduct = products.find((p) => p.id === 'prod-001') || products[0];
 
@@ -29,75 +26,16 @@ export const ProductShowcase: React.FC = () => {
     toast.success(`Added ${quantity} x ${mainProduct.name} to cart!`);
   };
 
-  const handleBuyNowDirect = async () => {
-    setIsProcessing(true);
-    const totalAmount = mainProduct.price * quantity;
-
-    const dummyAddress = user?.addresses[0] || {
-      id: 'addr-quick',
-      name: user?.name || 'Customer',
-      phone: '+91 9036767664',
-      street: 'Cubbonpet, Main Road',
-      city: 'Bengaluru Rural',
-      state: 'Karnataka',
-      pincode: '560002',
-    };
-
-    await initiateRazorpayPayment({
-      amount: totalAmount,
-      customerName: user?.name || 'Guest User',
-      customerEmail: user?.email || 'snehakrishnamurthy25@gmail.com',
-      customerPhone: dummyAddress.phone,
-      shippingAddress: dummyAddress,
-      items: [{ product: mainProduct, quantity }],
-      onSuccess: (paymentRes) => {
-        const order = createOrder({
-          customerId: user?.uid || 'guest-001',
-          customerName: user?.name || 'Sneha K.',
-          customerEmail: user?.email || 'snehakrishnamurthy25@gmail.com',
-          customerPhone: dummyAddress.phone,
-          shippingAddress: dummyAddress,
-          items: [{ product: mainProduct, quantity }],
-          subtotal: totalAmount,
-          discount: 0,
-          tax: Math.round(totalAmount * 0.18),
-          shippingFee: 0,
-          total: totalAmount,
-          paymentMethod: 'Razorpay',
-          paymentId: paymentRes.paymentId,
-        });
-        sendOrderConfirmationEmail({
-          orderId: order.id,
-          customerName: user?.name || 'Sneha K.',
-          customerEmail: user?.email || 'snehakrishnamurthy25@gmail.com',
-          totalAmount: totalAmount,
-          itemsCount: quantity,
-          items: [{ product: mainProduct, quantity }],
-          shippingAddress: dummyAddress,
-        });
-
-        const productsSummary = `${mainProduct.name} (x${quantity})`;
-        sendAdminOrderNotification({
-          orderId: order.id,
-          customerName: user?.name || 'Sneha K.',
-          customerPhone: dummyAddress.phone,
-          customerEmail: user?.email || 'snehakrishnamurthy25@gmail.com',
-          address: `${dummyAddress.street}, ${dummyAddress.city}, ${dummyAddress.state} - ${dummyAddress.pincode}`,
-          productsSummary,
-          totalAmount: totalAmount,
-        });
-
-        trackPurchase(order);
-
-        toast.success(`Payment verified! Order #${order.id} created.`);
-        setIsProcessing(false);
-        navigate(`/order-tracking/${order.id}`);
-      },
-      onFailure: (err) => {
-        toast.error(err || 'Payment checkout cancelled or failed');
-        setIsProcessing(false);
-      },
-    });
+  const handleBuyNow = () => {
+    addToCart(mainProduct, quantity);
+    trackAddToCart(mainProduct, quantity);
+    setCartOpen(false);
+    if (!isAuthenticated) {
+      toast.error('Sign in before payment. Your details are collected before any QR code is shown.');
+      openAuth();
+      return;
+    }
+    openCheckout();
   };
 
   return (
@@ -110,9 +48,11 @@ export const ProductShowcase: React.FC = () => {
           <div className="lg:col-span-4 space-y-6">
             <span className="text-xs font-black tracking-widest text-[#6C3EF4] uppercase">OUR PRODUCT</span>
             
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black font-syne tracking-tighter uppercase leading-[0.9] text-[#09090B]">
-              {mainProduct.name}
-            </h2>
+            <Link to={`/product/${mainProduct.id}`} className="block hover:text-[#6C3EF4]">
+              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black font-syne tracking-tighter uppercase leading-[0.9] text-[#09090B]">
+                {mainProduct.name}
+              </h2>
+            </Link>
 
             <p className="text-xs text-[#666666] leading-relaxed font-semibold">
               {mainProduct.tagline}
@@ -185,11 +125,13 @@ export const ProductShowcase: React.FC = () => {
 
           {/* Center Column: Clean High-Res Product Studio Render */}
           <div className="lg:col-span-4 flex justify-center items-center py-4">
-            <img
-              src={purifierImg}
-              alt="Pavitra Air Module One"
-              className="w-full h-auto max-w-xs object-contain drop-shadow-xl mx-auto"
-            />
+            <Link to={`/product/${mainProduct.id}`} className="block" aria-label={`View ${mainProduct.name}`}>
+              <img
+                src={purifierImg}
+                alt={mainProduct.name}
+                className="w-full h-auto max-w-xs object-contain drop-shadow-xl mx-auto cursor-pointer"
+              />
+            </Link>
           </div>
 
           {/* Right Column: Complete Starter Kit Purchase Card */}
@@ -254,11 +196,10 @@ export const ProductShowcase: React.FC = () => {
 
             <div className="space-y-2 pt-2">
               <button
-                onClick={handleBuyNowDirect}
-                disabled={isProcessing}
+                onClick={handleBuyNow}
                 className="w-full bg-[#D7FF2F] text-[#09090B] hover:bg-[#C2EB1B] font-black text-xs py-4 px-4 uppercase tracking-wider flex items-center justify-center gap-2 transition-colors rounded-none shadow-sm"
               >
-                {isProcessing ? 'PROCESSING...' : `BUY NOW FOR ₹${(mainProduct.price * quantity).toLocaleString('en-IN')}`}
+                {`BUY NOW FOR ₹${(mainProduct.price * quantity).toLocaleString('en-IN')}`}
                 <ArrowRight className="w-4 h-4" />
               </button>
 

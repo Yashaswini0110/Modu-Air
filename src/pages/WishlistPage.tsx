@@ -2,6 +2,8 @@ import React from 'react';
 import { useWishlistStore } from '../store/useWishlistStore';
 import { useProductStore } from '../store/useProductStore';
 import { useCartStore } from '../store/useCartStore';
+import { useAuthStore } from '../store/useAuthStore';
+import { useUiStore } from '../store/useUiStore';
 import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -10,8 +12,10 @@ export const WishlistPage: React.FC = () => {
   const { wishlistIds, toggleWishlist } = useWishlistStore();
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
+  const { isAuthenticated } = useAuthStore();
+  const openAuth = useUiStore((s) => s.openAuth);
 
-  const savedProducts = products.filter((p) => wishlistIds.includes(p.id));
+  const savedProducts = isAuthenticated ? products.filter((p) => wishlistIds.includes(p.id)) : [];
 
   return (
     <div className="bg-brand-black text-brand-offwhite min-h-screen py-12 font-inter">
@@ -23,7 +27,19 @@ export const WishlistPage: React.FC = () => {
           <p className="text-xs text-brand-muted">Keep track of modular components you plan to buy later.</p>
         </div>
 
-        {savedProducts.length === 0 ? (
+        {!isAuthenticated ? (
+          <div className="bg-brand-surface border border-brand-border rounded-3xl p-12 text-center space-y-4">
+            <Heart className="w-12 h-12 text-brand-muted mx-auto" />
+            <h3 className="font-syne font-bold text-lg text-white">Sign in to use your wishlist</h3>
+            <p className="text-xs text-brand-muted">Saved products stay with your account.</p>
+            <button
+              onClick={openAuth}
+              className="inline-block bg-neon-green text-brand-black font-black text-xs px-6 py-3 rounded-xl uppercase"
+            >
+              SIGN IN
+            </button>
+          </div>
+        ) : savedProducts.length === 0 ? (
           <div className="bg-brand-surface border border-brand-border rounded-3xl p-12 text-center space-y-4">
             <Heart className="w-12 h-12 text-brand-muted mx-auto" />
             <h3 className="font-syne font-bold text-lg text-white">Your Wishlist is Empty</h3>

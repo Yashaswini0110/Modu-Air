@@ -6,7 +6,8 @@ import { motion } from 'framer-motion';
 import { purifierImg } from '../../assets/productAssets';
 
 export const HeroSection: React.FC = () => {
-  const { cms } = useProductStore();
+  const { cms, products } = useProductStore();
+  const mainProduct = products.find((p) => p.id === 'prod-001') || products[0];
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
   return (
@@ -88,11 +89,13 @@ export const HeroSection: React.FC = () => {
             <div className="relative z-10 w-full max-w-[440px] sm:max-w-[520px] lg:max-w-[600px] xl:max-w-[660px] flex justify-start items-center pt-8 pl-0 lg:pl-4">
               
               {/* Air Purifier Bundled Image Render */}
-              <img
-                src={purifierImg}
-                alt="Pavitra Air Module One Smart Purifier"
-                className="w-full h-auto object-contain drop-shadow-2xl transform hover:scale-105 transition-transform duration-300"
-              />
+              <Link to={`/product/${mainProduct.id}`} aria-label={`View ${mainProduct.name}`} className="block w-full">
+                <img
+                  src={purifierImg}
+                  alt={mainProduct.name}
+                  className="w-full h-auto object-contain drop-shadow-2xl transform hover:scale-105 transition-transform duration-300 cursor-pointer"
+                />
+              </Link>
 
               {/* Circular Biodegradable Badge centered exactly over the top-right vertex corner */}
               <motion.div 

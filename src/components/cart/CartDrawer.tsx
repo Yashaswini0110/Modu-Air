@@ -5,15 +5,12 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { isPremium } from '../../ab/variant';
 import { PremiumCart } from '../../ab/PremiumCart';
+import { proceedToCheckout } from '../../store/useUiStore';
 
-interface CartDrawerProps {
-  onProceedCheckout: () => void;
-}
+export const CartDrawer: React.FC = () =>
+  isPremium ? <PremiumCart /> : <CartDrawerControl />;
 
-export const CartDrawer: React.FC<CartDrawerProps> = (props) =>
-  isPremium ? <PremiumCart {...props} /> : <CartDrawerControl {...props} />;
-
-const CartDrawerControl: React.FC<CartDrawerProps> = ({ onProceedCheckout }) => {
+const CartDrawerControl: React.FC = () => {
   const { 
     cart, 
     isCartOpen, 
@@ -200,10 +197,7 @@ const CartDrawerControl: React.FC<CartDrawerProps> = ({ onProceedCheckout }) => 
               </div>
 
               <button
-                onClick={() => {
-                  setCartOpen(false);
-                  onProceedCheckout();
-                }}
+                onClick={() => proceedToCheckout(() => setCartOpen(false))}
                 className="w-full bg-neon-green text-brand-black hover:bg-neon-hover font-black text-xs py-4 rounded-xl uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-neon-green/10 transition-all"
               >
                 <span>PROCEED TO CHECKOUT</span>

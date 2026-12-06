@@ -12,6 +12,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import toast from 'react-hot-toast';
 
 interface NavbarProps {
   onOpenAuthModal?: () => void;
@@ -83,9 +84,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuthModal }) => {
               to="/wishlist" 
               className="relative p-2 text-[#09090B] hover:text-[#6C3EF4] transition-colors hidden sm:block"
               title="Wishlist"
+              onClick={(event) => {
+                if (isAuthenticated) return;
+                event.preventDefault();
+                toast.error('Sign in to use your wishlist.');
+                onOpenAuthModal?.();
+              }}
             >
               <Heart className="w-5 h-5" />
-              {wishlistIds.length > 0 && (
+              {isAuthenticated && wishlistIds.length > 0 && (
                 <span className="absolute top-1 right-1 w-4 h-4 bg-[#6C3EF4] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                   {wishlistIds.length}
                 </span>
@@ -170,10 +177,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuthModal }) => {
               <div className="pt-4 border-t border-gray-300 flex flex-col gap-3">
                 <Link
                   to="/wishlist"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(event) => {
+                    setMobileMenuOpen(false);
+                    if (isAuthenticated) return;
+                    event.preventDefault();
+                    toast.error('Sign in to use your wishlist.');
+                    onOpenAuthModal?.();
+                  }}
                   className="flex items-center gap-2 text-sm font-bold text-[#09090B]"
                 >
-                  <Heart className="w-4 h-4 text-[#6C3EF4]" /> WISHLIST ({wishlistIds.length})
+                  <Heart className="w-4 h-4 text-[#6C3EF4]" /> WISHLIST ({isAuthenticated ? wishlistIds.length : 0})
                 </Link>
 
                 <Link

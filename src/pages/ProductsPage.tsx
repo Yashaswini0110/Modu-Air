@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useProductStore } from '../store/useProductStore';
 import { useCartStore } from '../store/useCartStore';
-import { useWishlistStore } from '../store/useWishlistStore';
+import { toggleWishlistWithAuth, useWishlistStore } from '../store/useWishlistStore';
 import { Search, Heart, ShoppingBag, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { trackAddToCart } from '../services/analytics';
@@ -17,7 +17,7 @@ export const ProductsPage: React.FC = () => {
 const ProductsPageControl: React.FC = () => {
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
-  const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const { isInWishlist } = useWishlistStore();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
@@ -116,10 +116,7 @@ const ProductsPageControl: React.FC = () => {
                 className="bg-[#111111] border border-[#27272A] rounded-3xl p-6 flex flex-col justify-between hover:border-gray-600 transition-all group relative shadow-sm"
               >
                 <button
-                  onClick={() => {
-                    toggleWishlist(product.id);
-                    toast.success(inWishlist ? 'Removed from wishlist' : 'Added to wishlist!');
-                  }}
+                  onClick={() => toggleWishlistWithAuth(product.id)}
                   className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#09090B]/80 border border-[#27272A] flex items-center justify-center text-gray-300 hover:text-red-400 transition-colors"
                 >
                   <Heart className={`w-4 h-4 ${inWishlist ? 'fill-red-500 text-red-500' : ''}`} />

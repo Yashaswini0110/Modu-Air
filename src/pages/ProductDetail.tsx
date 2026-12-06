@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProductStore } from '../store/useProductStore';
 import { useCartStore } from '../store/useCartStore';
-import { useWishlistStore } from '../store/useWishlistStore';
+import { toggleWishlistWithAuth, useWishlistStore } from '../store/useWishlistStore';
 import { trackViewItem, trackAddToCart } from '../services/analytics';
 import { ShieldCheck, Truck, RotateCcw, Heart, ShoppingBag, Check, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -18,7 +18,7 @@ const ProductDetailControl: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { products } = useProductStore();
   const { addToCart } = useCartStore();
-  const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const { isInWishlist } = useWishlistStore();
 
   const product = products.find((p) => p.id === id) || products[0];
   const [selectedImage, setSelectedImage] = useState(product.coverImage || '/pavitra_purifier.png');
@@ -163,10 +163,7 @@ const ProductDetailControl: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={() => {
-                    toggleWishlist(product.id);
-                    toast.success(inWishlist ? 'Removed from wishlist' : 'Saved to wishlist');
-                  }}
+                  onClick={() => toggleWishlistWithAuth(product.id)}
                   className="p-3.5 rounded-xl bg-[#111111] border border-[#27272A] text-gray-400 hover:text-red-400 transition-colors"
                 >
                   <Heart className={`w-5 h-5 ${inWishlist ? 'fill-red-500 text-red-500' : ''}`} />

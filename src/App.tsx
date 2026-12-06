@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { trackPageView } from './services/analytics';
 import { AnnouncementBar } from './components/layout/AnnouncementBar';
@@ -30,13 +30,17 @@ import { AnalysisPage } from './pages/AnalysisPage';
 import { Toaster } from 'react-hot-toast';
 import { isPremium } from './ab/variant';
 import { PremiumAnnouncement, PremiumFooter, PremiumNavbar } from './ab/PremiumChrome';
+import { useUiStore } from './store/useUiStore';
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const isAdminPath = location.pathname.startsWith('/admin');
 
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const authOpen = useUiStore((s) => s.authOpen);
+  const checkoutOpen = useUiStore((s) => s.checkoutOpen);
+  const openAuth = useUiStore((s) => s.openAuth);
+  const closeAuth = useUiStore((s) => s.closeAuth);
+  const closeCheckout = useUiStore((s) => s.closeCheckout);
 
   useEffect(() => {
     trackPageView(location.pathname + location.search);
@@ -72,16 +76,16 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       />
 
       {!isAdminPath && (isPremium ? <PremiumAnnouncement /> : <AnnouncementBar />)}
-      {!isAdminPath && (isPremium ? <PremiumNavbar onOpenAuthModal={() => setIsAuthOpen(true)} /> : <Navbar onOpenAuthModal={() => setIsAuthOpen(true)} />)}
+      {!isAdminPath && (isPremium ? <PremiumNavbar onOpenAuthModal={openAuth} /> : <Navbar onOpenAuthModal={openAuth} />)}
 
       <div className="flex-1">{children}</div>
 
       {!isAdminPath && (isPremium ? <PremiumFooter /> : <Footer />)}
 
       {/* Global Drawers & Modals */}
-      <CartDrawer onProceedCheckout={() => setIsCheckoutOpen(true)} />
-      <CheckoutModal isOpen={isCheckoutOpen} onClose={() => setIsCheckoutOpen(false)} />
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      <CartDrawer />
+      <CheckoutModal isOpen={checkoutOpen} onClose={closeCheckout} />
+      <AuthModal isOpen={authOpen} onClose={closeAuth} />
     </div>
   );
 };
