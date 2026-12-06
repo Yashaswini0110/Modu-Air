@@ -21,18 +21,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose })
   const { createOrder } = useOrderStore();
   const navigate = useNavigate();
 
-  const [name, setName] = useState(user?.name || 'Sneha K.');
-  const [email, setEmail] = useState(user?.email || 'snehakrishnamurthy25@gmail.com');
-  const [phone, setPhone] = useState(user?.phone || '9036767664');
-  const [street, setStreet] = useState(user?.addresses[0]?.street || 'Cubbonpet, Main Road');
-  const [city, setCity] = useState(user?.addresses[0]?.city || 'Bengaluru Rural');
-  const [state] = useState(user?.addresses[0]?.state || 'Karnataka');
-  const [pincode, setPincode] = useState(user?.addresses[0]?.pincode || '560002');
+  const [name, setName] = useState(user?.name || (isPremium ? '' : 'Sneha K.'));
+  const [email, setEmail] = useState(user?.email || (isPremium ? '' : 'snehakrishnamurthy25@gmail.com'));
+  const [phone, setPhone] = useState(user?.phone || (isPremium ? '' : '9036767664'));
+  const [street, setStreet] = useState(user?.addresses[0]?.street || (isPremium ? '' : 'Cubbonpet, Main Road'));
+  const [city, setCity] = useState(user?.addresses[0]?.city || (isPremium ? '' : 'Bengaluru Rural'));
+  const [state] = useState(user?.addresses[0]?.state || (isPremium ? '' : 'Karnataka'));
+  const [pincode, setPincode] = useState(user?.addresses[0]?.pincode || (isPremium ? '' : '560002'));
 
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
-  const [isEmailVerified, setIsEmailVerified] = useState(true);
+  const [isEmailVerified, setIsEmailVerified] = useState(isPremium ? false : true);
 
   const [paymentMethod, setPaymentMethod] = useState<'Razorpay' | 'UPI' | 'Card'>('Razorpay');
   const [isSubmitting, setIsSubmitting] = useState(false);
