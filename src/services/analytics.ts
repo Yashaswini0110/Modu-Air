@@ -1,5 +1,8 @@
 import type { Product, CartItem, Order } from '../types';
 import { AB_EXPERIMENT, isPremium } from '../ab/variant';
+import posthog, { isPostHogConfigured } from '../posthog';
+
+const checkoutLogger = posthog.logger;
 
 declare global {
   interface Window {
@@ -67,9 +70,11 @@ export const trackViewItem = (product: Product) => {
 
 // 3. Add To Cart (Funnel Step: add_to_cart)
 export const trackAddToCart = (product: Product, quantity: number = 1) => {
+  const value = product.price * quantity;
+
   sendEvent('add_to_cart', {
     currency: 'INR',
-    value: product.price * quantity,
+    value,
     items: [
       {
         item_id: product.id,
@@ -80,6 +85,15 @@ export const trackAddToCart = (product: Product, quantity: number = 1) => {
       },
     ],
   });
+  if (isPostHogConfigured) {
+    posthog.capture('product_added_to_cart', {
+      product_id: product.id,
+      product_category: product.category,
+      quantity,
+      value,
+      currency: 'INR',
+    });
+  }
 };
 
 // 4. Begin Checkout (Funnel Step: begin_checkout)
@@ -95,6 +109,20 @@ export const trackBeginCheckout = (items: CartItem[], total: number) => {
       quantity: item.quantity,
     })),
   });
+  const itemCount = items.reduce((count, item) => count + item.quantity, 0);
+
+  if (isPostHogConfigured) {
+    posthog.capture('checkout_started', {
+      item_count: itemCount,
+      value: total,
+      currency: 'INR',
+    });
+    checkoutLogger.info('checkout_started', {
+      item_count: itemCount,
+      value: total,
+      currency: 'INR',
+    });
+  }
 };
 
 // 5. Purchase Confirmation (Funnel Step: purchase)
@@ -113,4 +141,22 @@ export const trackPurchase = (order: Order) => {
       quantity: item.quantity,
     })),
   });
+  const itemCount = order.items.reduce((count, item) => count + item.quantity, 0);
+
+  if (isPostHogConfigured) {
+    posthog.capture('purchase_completed', {
+      order_id: order.id,
+      item_count: itemCount,
+      value: order.total,
+      currency: 'INR',
+      payment_method: order.paymentMethod,
+    });
+    checkoutLogger.info('checkout_completed', {
+      order_id: order.id,
+      item_count: itemCount,
+      value: order.total,
+      currency: 'INR',
+      payment_method: order.paymentMethod,
+    });
+  }
 };

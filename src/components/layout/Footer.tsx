@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaInstagram, FaFacebook, FaXTwitter, FaYoutube } from 'react-icons/fa6';
 import { CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import posthog, { isPostHogConfigured } from '../../posthog';
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -15,6 +16,7 @@ export const Footer: React.FC = () => {
       return;
     }
     setSubscribed(true);
+    if (isPostHogConfigured) posthog.capture('newsletter_subscribed');
     toast.success('Successfully subscribed to Pavitra Innovations newsletter!');
     setEmail('');
   };
