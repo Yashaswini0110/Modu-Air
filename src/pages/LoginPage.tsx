@@ -14,6 +14,7 @@ import {
 import { Mail, Lock, User, ArrowRight, AlertCircle, RefreshCw, Send, Edit3, CheckSquare, Square } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import posthog, { isPostHogConfigured } from '../posthog';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuthStore();
@@ -88,6 +89,7 @@ export const LoginPage: React.FC = () => {
         }
 
         login(res.user?.email || email, 'admin', res.user?.displayName);
+        if (isPostHogConfigured) posthog.capture('user_signed_in', { account_role: 'admin' });
         toast.success('Signed in as Administrator');
         navigate('/admin');
         return;
@@ -108,6 +110,7 @@ export const LoginPage: React.FC = () => {
 
       toast.success(`Welcome back, ${res.user?.displayName || 'Customer'}!`);
       login(res.user?.email || email, 'customer', res.user?.displayName);
+      if (isPostHogConfigured) posthog.capture('user_signed_in', { account_role: 'customer' });
       navigate('/profile');
     } catch (err: any) {
       console.error('[LoginPage Login Error]:', err);
@@ -143,6 +146,7 @@ export const LoginPage: React.FC = () => {
       const res = await registerUser(email, password, name);
 
       if (res.success) {
+        if (isPostHogConfigured) posthog.capture('account_registered');
         toast.success('Your account has been created successfully. A verification email has been sent to your email address. Please verify your email before logging in.');
         setTab('unverified');
       } else {

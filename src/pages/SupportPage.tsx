@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useProductStore } from '../store/useProductStore';
 import { Mail, Phone, MapPin, Send, HelpCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import posthog, { isPostHogConfigured } from '../posthog';
 
 export const SupportPage: React.FC = () => {
   const { cms } = useProductStore();
@@ -18,6 +19,11 @@ export const SupportPage: React.FC = () => {
     if (!name || !email || !message) {
       toast.error('Please complete all required fields');
       return;
+    }
+    if (isPostHogConfigured) {
+      posthog.capture('support_ticket_submitted', {
+        has_subject: Boolean(subject.trim()),
+      });
     }
     toast.success('Support ticket submitted! Our engineering team will respond within 4 hours.');
     setName('');
