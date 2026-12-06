@@ -5,6 +5,9 @@ import './ab/premium.css'
 import App from './App.tsx'
 import { AB_EXPERIMENT, isPremium } from './ab/variant'
 import { gtag } from './services/analytics'
+import { initPostHog } from './services/posthogClient'
+
+initPostHog()
 
 if (isPremium) {
   document.documentElement.dataset.ab = 'premium'

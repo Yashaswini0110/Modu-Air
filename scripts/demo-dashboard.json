@@ -1,0 +1,34 @@
+{
+  "id": 2463614,
+  "url": "https://us.posthog.com/project/794340/dashboard/2463614",
+  "insights": [
+    {
+      "id": 15103102,
+      "short_id": "NsrOFhyF",
+      "name": "Unique users, sessions, and add-to-cart rate"
+    },
+    {
+      "id": 15103112,
+      "short_id": "8RhdutZ5",
+      "name": "Purchase funnel"
+    },
+    {
+      "id": 15103114,
+      "short_id": "oQCqrj6F",
+      "name": "Weekly retention"
+    },
+    {
+      "id": 15103115,
+      "short_id": "oddl52ia",
+      "name": "Churn in the last 14 days"
+    },
+    {
+      "id": 15103116,
+      "short_id": "I00QzWHL",
+      "name": "Engagement"
+    }
+  ],
+  "rangeFrom": "2026-09-10",
+  "rangeTo": "2026-12-03",
+  "churnStart": "2026-11-20"
+}

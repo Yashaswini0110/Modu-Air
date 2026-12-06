@@ -25,6 +25,7 @@ import { SupportPage } from './pages/SupportPage';
 import { LoginPage } from './pages/LoginPage';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { AnalysisPage } from './pages/AnalysisPage';
 
 import { Toaster } from 'react-hot-toast';
 import { isPremium } from './ab/variant';
@@ -106,6 +107,7 @@ export function App() {
           <Route path="/contact" element={<SupportPage />} />
           <Route path="/policy/:type" element={<StaticPolicyPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>

@@ -1,0 +1,12 @@
+{
+  "mode": "historical_12_weeks",
+  "captureStatus": 200,
+  "accepted": true,
+  "eventsSent": 9244,
+  "storedEvents": 9245,
+  "people": 601,
+  "variants": 2,
+  "rangeStart": "2026-09-10T06:23:50.976000Z",
+  "rangeEnd": "2026-12-03T12:00:00Z",
+  "dashboard": "https://us.posthog.com/project/794340/dashboard/2463614"
+}

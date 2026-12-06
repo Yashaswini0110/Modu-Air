@@ -1,5 +1,6 @@
 import type { Product, CartItem, Order } from '../types';
 import { AB_EXPERIMENT, isPremium } from '../ab/variant';
+import { captureGenuine } from './posthogClient';
 
 declare global {
   interface Window {
@@ -30,6 +31,7 @@ export const sendEvent = (eventName: string, params: Record<string, any> = {}) =
       : {}),
   };
   gtag('event', eventName, payload);
+  captureGenuine(eventName, params);
   if (typeof window !== 'undefined') {
     console.log(
       `%c[GA4 Analytics] 🎯 ${eventName}`,
